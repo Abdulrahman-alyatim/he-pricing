@@ -9,64 +9,68 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; background: #f4f5f7; color: #1c1e21; }
-  .app { display: flex; height: 100vh; height: 100dvh; }
-  .side { width: 300px; background: #fff; border-left: 1px solid #ddd; overflow-y: auto; flex: none; -webkit-overflow-scrolling: touch; }
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #ddd; font-size: 15px; }
+  .menu { font: inherit; padding: 6px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: inherit; }
+  .card { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 12px 12px; max-width: 520px; width: 100%; margin: 0 auto; }
+  .hint { font-size: 14px; color: #555; margin: 0 0 6px; }
+  .row { background: #fff; border: 1px solid #dfe1e5; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; scroll-margin: 8px; }
+  .row label { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; margin-bottom: 6px; unicode-bidi: plaintext; text-align: right;
+               display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .row .line { display: flex; align-items: center; gap: 10px; }
+  input { flex: 1; min-width: 0; font-size: 24px; text-align: center; padding: 8px; border: 2px solid #c9ccd1; border-radius: 10px; background: #fff; color: #1c1e21; }
+  input:focus { border-color: #1a73e8; outline: none; }
+  input.bad { border-color: #c5221f; }
+  .state { width: 64px; flex: none; text-align: center; font-size: 14px; color: #137333; }
+  .state.wait { color: #777; }
+  .state.bad { color: #c5221f; }
+  .msg { min-height: 20px; text-align: center; font-size: 14px; color: #c5221f; }
+  .nav { display: flex; gap: 12px; margin-top: 4px; }
+  .nav button { flex: 1; font: inherit; font-size: 19px; padding: 12px; border-radius: 12px; border: 1px solid #c9ccd1; background: #fff; color: inherit; }
+  .nav button.next { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  button:disabled { opacity: .35; }
+  .side { position: fixed; top: 0; bottom: 0; right: 0; width: 85%; max-width: 340px; background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch;
+          transform: translateX(105%); visibility: hidden; transition: transform .2s, visibility .2s; z-index: 2; }
+  .side.open { transform: none; visibility: visible; box-shadow: -4px 0 16px rgba(0,0,0,.2); }
   .side button { display: flex; gap: 8px; width: 100%; padding: 12px; border: 0; border-bottom: 1px solid #eee; background: none; text-align: right; font: inherit; font-size: 15px; color: inherit; cursor: pointer; }
   .side button.here { background: #e7f0ff; font-weight: 600; }
   .side .name { flex: 1; unicode-bidi: plaintext; text-align: right; }
   .side .val { color: #137333; white-space: nowrap; }
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd; }
-  .menu { font: inherit; font-size: 16px; padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: inherit; }
-  .card { flex: 1; overflow-y: auto; padding: 24px 16px; max-width: 520px; width: 100%; margin: 0 auto; }
-  h1 { font-size: 21px; line-height: 1.6; margin: 0 0 24px; unicode-bidi: plaintext; text-align: right; }
-  label { display: block; font-size: 16px; margin-bottom: 8px; color: #555; }
-  input { width: 100%; font-size: 32px; text-align: center; padding: 14px; border: 2px solid #c9ccd1; border-radius: 12px; background: #fff; color: #1c1e21; }
-  input:focus { border-color: #1a73e8; outline: none; }
-  .msg { min-height: 24px; margin-top: 10px; text-align: center; font-size: 15px; color: #137333; }
-  .msg.bad { color: #c5221f; }
-  .nav { display: flex; gap: 12px; margin-top: 16px; }
-  .nav button { flex: 1; font: inherit; font-size: 20px; padding: 16px; border-radius: 12px; border: 1px solid #c9ccd1; background: #fff; color: inherit; }
-  .nav button.next { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-  .nav button:disabled { opacity: .35; }
-  .side { position: fixed; top: 0; bottom: 0; right: 0; width: 85%; max-width: 340px; transform: translateX(105%); visibility: hidden; transition: transform .2s, visibility .2s; z-index: 2; }
-  .side.open { transform: none; visibility: visible; box-shadow: -4px 0 16px rgba(0,0,0,.2); }
   .shade { display: none; }
   .shade.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1; }
 </style>
 </head>
 <body>
 <div class="app">
-  <nav class="side" id="side"></nav>
-  <div class="shade" id="shade"></div>
-  <div class="main">
-    <div class="top">
-      <button class="menu" id="menu">☰ القائمة</button>
-      <span id="count"></span>
-    </div>
-    <div class="card">
-      <h1 id="name"></h1>
-      <label for="price">سعر التكلفة للحبة (ريال)</label>
-      <input id="price" type="text" inputmode="decimal" autocomplete="off">
-      <div class="msg" id="msg"></div>
-      <div class="nav">
-        <button id="prev">السابق</button>
-        <button id="next" class="next">التالي</button>
-      </div>
-    </div>
+  <div class="top">
+    <span id="count">جارٍ التحميل…</span>
+    <button class="menu" id="menu" type="button">☰ القائمة</button>
   </div>
+  <form class="card" id="form" action="#" novalidate>
+    <p class="hint">سعر التكلفة للحبة (ريال)</p>
+    <div id="rows"></div>
+    <div class="msg" id="msg"></div>
+    <div class="nav">
+      <button id="prev" type="button">السابق</button>
+      <button id="next" type="button" class="next">التالي</button>
+    </div>
+  </form>
 </div>
+<div class="shade" id="shade"></div>
+<nav class="side" id="side"></nav>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbwCuoa4m-5fW7Q_-wPrY_efwpcfF-VG28uzkB6UFu7CeiJatYfXkgaSW4fUO-4Rq2iC0g/exec';
 var KEY = (location.hash.match(/k=([0-9a-f]+)/) || [])[1] || '';
-var ITEMS = [], SAVED = [];
+var SIZE = 3, STORE = 'he-pending';
+var ITEMS = [], SAVED = [], first = 0, pending = {}, sending = {}, rows = [];
+var byId = function (i) { return document.getElementById(i); };
+var side = byId('side'), shade = byId('shade'), msg = byId('msg');
+
 function call(body) {
-  return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+  return fetch(API, { method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function (r) { return r.json(); })
     .then(function (d) { if (d.error) throw new Error(d.error); return d; });
 }
-var at = 0, pending = {}, byId = function (i) { return document.getElementById(i); };
-var input = byId('price'), msg = byId('msg'), side = byId('side'), shade = byId('shade');
 
 function toNumber(text) {
   var t = String(text).trim()
@@ -78,96 +82,157 @@ function toNumber(text) {
   return String(Number(t));
 }
 
-function say(text, bad) { msg.textContent = text; msg.className = bad ? 'msg bad' : 'msg'; }
+/* prices not yet confirmed are also kept on the phone, so closing the page loses nothing */
+function remember() { try { localStorage.setItem(STORE, JSON.stringify(pending)); } catch (e) {} }
+function recall() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
 
-function send(index) {
-  var value = pending[index];
-  say('جارٍ الحفظ…');
-  call({ api: 'save', k: KEY, id: ITEMS[index][0], price: value })
+/* saves run in the background; one at a time for each item so an older value can't overwrite a newer one */
+function send(i) {
+  if (sending[i] || !(i in pending)) return;
+  var value = pending[i];
+  sending[i] = true;
+  mark(i);
+  call({ api: 'save', k: KEY, id: ITEMS[i][0], price: value })
     .then(function () {
-      if (pending[index] === value) delete pending[index];
-      if (!Object.keys(pending).length) say('تم الحفظ ✓');
+      sending[i] = false;
+      if (pending[i] === value) { delete pending[i]; remember(); }
+      msg.textContent = '';
+      mark(i);
+      send(i);
     })
     .catch(function () {
-      say('لم يتم الحفظ، تأكد من الإنترنت. سنحاول مرة أخرى.', true);
-      setTimeout(function () { if (pending[index] === value) send(index); }, 5000);
+      msg.textContent = 'لم يتم الحفظ، تأكد من الإنترنت. سنحاول مرة أخرى.';
+      mark(i, true);
+      setTimeout(function () { sending[i] = false; send(i); }, 5000);
     });
 }
 
-function keep() {
-  var v = toNumber(input.value);
-  if (v === null) { say('اكتب أرقام فقط', true); return false; }
-  if (v !== SAVED[at]) {
-    SAVED[at] = v;
-    pending[at] = v;
-    send(at);
-    draw(at);
+function mark(i, failed) {
+  var row = rows[i - first];
+  if (!row) return;
+  var s = row.state;
+  s.className = 'state' + (failed ? ' bad' : i in pending ? ' wait' : '');
+  s.textContent = failed ? 'لم يُحفظ' : i in pending ? 'يحفظ…' : SAVED[i] === '' ? '' : 'محفوظ ✓';
+}
+
+function keep(i) {
+  var row = rows[i - first];
+  if (!row) return true;
+  var v = toNumber(row.input.value);
+  row.input.classList.toggle('bad', v === null);
+  if (v === null) { msg.textContent = 'اكتب أرقام فقط'; return false; }
+  if (v !== SAVED[i]) {
+    msg.textContent = '';
+    SAVED[i] = v;
+    pending[i] = v;
+    remember();
+    listValue(i);
+    count();
+    send(i);
   }
   return true;
 }
 
-function draw(i) {
-  var b = side.children[i];
-  b.querySelector('.val').textContent = SAVED[i] === '' ? '' : SAVED[i] + ' ✓';
+function keepAll() {
+  var ok = true;
+  rows.forEach(function (r, n) { if (!keep(first + n)) ok = false; });
+  return ok;
+}
+
+function listValue(i) { side.children[i].querySelector('.val').textContent = SAVED[i] === '' ? '' : SAVED[i] + ' ✓'; }
+
+function count() {
   var done = SAVED.filter(function (x) { return x !== ''; }).length;
-  byId('count').textContent = (at + 1) + ' من ' + ITEMS.length + ' · تم ' + done + ' · باقي ' + (ITEMS.length - done);
+  byId('count').textContent = (first + 1) + '–' + (first + rows.length) + ' من ' + ITEMS.length + ' · تم ' + done + ' · باقي ' + (ITEMS.length - done);
+}
+
+function makeRow(i) {
+  var box = document.createElement('div'), label = document.createElement('label'), line = document.createElement('div'),
+      input = document.createElement('input'), state = document.createElement('span');
+  box.className = 'row'; line.className = 'line'; state.className = 'state';
+  label.htmlFor = input.id = 'p' + i;
+  label.textContent = ITEMS[i][0] + '. ' + ITEMS[i][2];
+  input.type = 'text';
+  input.setAttribute('inputmode', 'decimal');
+  input.setAttribute('enterkeyhint', i === ITEMS.length - 1 ? 'done' : 'next');
+  input.autocomplete = 'off';
+  input.value = SAVED[i];
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); advance(i); } });
+  input.addEventListener('blur', function () { keep(i); });
+  input.addEventListener('focus', function () { setTimeout(function () { box.scrollIntoView({ block: 'nearest' }); }, 300); });
+  line.appendChild(input); line.appendChild(state);
+  box.appendChild(label); box.appendChild(line);
+  byId('rows').appendChild(box);
+  return { input: input, state: state };
 }
 
 function show(i) {
-  side.children[at].classList.remove('here');
-  at = i;
-  side.children[at].classList.add('here');
-  byId('name').textContent = ITEMS[at][2];
-  input.value = SAVED[at];
-  byId('prev').disabled = at === 0;
-  byId('next').disabled = false;
-  draw(at);
+  first = i - (i % SIZE);
+  byId('rows').textContent = '';
+  rows = [];
+  for (var n = first; n < Math.min(first + SIZE, ITEMS.length); n++) rows.push(makeRow(n));
+  rows.forEach(function (r, n) { mark(first + n); });
+  Array.prototype.forEach.call(side.children, function (b, n) { b.classList.toggle('here', n >= first && n < first + SIZE); });
+  byId('prev').disabled = first === 0;
+  byId('next').disabled = first + SIZE >= ITEMS.length;
+  byId('form').scrollTop = 0;
+  count();
 }
 
-function go(i) {
-  if (!keep()) return;
-  if (!Object.keys(pending).length) say('');
+/* go to another group of three; focus keeps the phone keyboard open */
+function open(i, focus) {
+  if (!keepAll()) return;
   show(Math.max(0, Math.min(ITEMS.length - 1, i)));
+  if (focus) rows[i - first].input.focus();
 }
 
-function drawer(open) {
-  side.classList.toggle('open', open);
-  shade.classList.toggle('open', open);
-  if (open) { input.blur(); side.children[at].scrollIntoView({ block: 'center' }); }
+function advance(i) {
+  if (!keep(i)) return;
+  if (i + 1 >= ITEMS.length) { rows[i - first].input.blur(); return; }
+  if (i + 1 < first + SIZE) rows[i + 1 - first].input.focus();
+  else open(i + 1, true);
+}
+
+function drawer(on) {
+  side.classList.toggle('open', on);
+  shade.classList.toggle('open', on);
+  if (on) { if (document.activeElement) document.activeElement.blur(); side.children[first].scrollIntoView({ block: 'center' }); }
 }
 
 function build() {
-ITEMS.forEach(function (it, i) {
-  var b = document.createElement('button'), n = document.createElement('span'), v = document.createElement('span');
-  n.className = 'name'; n.textContent = it[0] + '. ' + it[2];
-  v.className = 'val';
-  v.textContent = SAVED[i] === '' ? '' : SAVED[i] + ' ✓';
-  b.appendChild(n); b.appendChild(v);
-  b.onclick = function () { go(i); drawer(false); };
-  side.appendChild(b);
-});
+  ITEMS.forEach(function (it, i) {
+    var b = document.createElement('button'), n = document.createElement('span'), v = document.createElement('span');
+    b.type = 'button';
+    n.className = 'name'; n.textContent = it[0] + '. ' + it[2];
+    v.className = 'val';
+    b.appendChild(n); b.appendChild(v);
+    b.onclick = function () { drawer(false); open(i, true); };
+    side.appendChild(b);
+    listValue(i);
+  });
 }
 
-byId('next').onclick = function () { go(at + 1); input.focus(); };
-byId('prev').onclick = function () { go(at - 1); input.focus(); };
-byId('menu').onclick = function () { if (keep()) drawer(true); };
+byId('next').onclick = function () { open(first + SIZE, true); };
+byId('prev').onclick = function () { open(first - SIZE, true); };
+byId('menu').onclick = function () { if (keepAll()) drawer(true); };
+byId('form').onsubmit = function (e) { e.preventDefault(); };
 shade.onclick = function () { drawer(false); };
-input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(at + 1); } });
-input.addEventListener('blur', function () { if (toNumber(input.value) !== null) keep(); });
 window.addEventListener('beforeunload', function (e) { if (Object.keys(pending).length) { e.preventDefault(); e.returnValue = ''; } });
 
-function ready(on) { ['next', 'prev', 'menu'].forEach(function (id) { byId(id).disabled = !on; }); input.disabled = !on; }
+function ready(on) { ['next', 'prev', 'menu'].forEach(function (id) { byId(id).disabled = !on; }); }
 ready(false);
-byId('name').textContent = 'جارٍ التحميل…';
 function start() {
   call({ api: 'load', k: KEY }).then(function (d) {
     ITEMS = d.items; SAVED = d.saved;
+    var kept = recall();
+    Object.keys(kept).forEach(function (i) { if (i < ITEMS.length) { SAVED[i] = kept[i]; pending[i] = kept[i]; } });
     build(); ready(true);
-    var first = SAVED.indexOf('');
-    show(first < 0 ? 0 : first);
+    var blank = SAVED.indexOf('');
+    show(blank < 0 ? 0 : blank);
+    Object.keys(pending).forEach(function (i) { send(Number(i)); });
   }).catch(function (e) {
-    if (String(e.message).indexOf('رابط') >= 0 || !KEY) { byId('name').textContent = 'الرابط غير صحيح'; return; }
-    byId('name').textContent = 'تعذر التحميل، سنحاول مرة أخرى…';
+    if (String(e.message).indexOf('رابط') >= 0 || !KEY) { byId('count').textContent = 'الرابط غير صحيح'; return; }
+    byId('count').textContent = 'تعذر التحميل، سنحاول مرة أخرى…';
     setTimeout(start, 4000);
   });
 }
